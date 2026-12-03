@@ -26,11 +26,10 @@ if (!existsSync(join(root, 'node_modules', 'vite'))) {
   }
 }
 
-console.log('\nStarting. The presentation opens in your browser.')
-console.log('  Presentation: http://localhost:5173/deck')
-console.log('  Prototype:    http://localhost:5173/pulls   (or use "Open the demo" on the last slide)\n')
+console.log('\nStarting. The presentation opens in your browser at /deck.')
+console.log('The prototype is the same app: use "Open the demo" on the last slide, or go to /pulls.\n')
 
-const child = spawn(npm, ['run', 'dev', '--', '--open', '/deck', '--port', '5173'], {
+const child = spawn(npm, ['run', 'dev', '--', '--open', '/deck'], {
   cwd: root,
   stdio: 'inherit',
   shell: isWin,
