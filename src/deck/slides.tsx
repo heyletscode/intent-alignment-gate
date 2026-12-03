@@ -97,7 +97,11 @@ export const slides: Slide[] = [
           <br />
           <span className="text-muted-foreground">We just don&apos;t know what it is anymore.</span>
         </Headline>
-        <Lede className="mt-8 max-w-[700px] text-[22px]">Code review for the era when humans write intent and AI writes the code.</Lede>
+        <Lede className="mt-8 max-w-[700px] text-[22px]">
+          <span className="font-semibold text-foreground">Merge faster and keep the team aligned.</span>
+          <br />
+          Code review for the era when humans write intent and AI writes the code.
+        </Lede>
         {/* Decorative diff, fading out to the right */}
         <div
           className="pointer-events-none absolute top-0 right-0 h-full w-[380px] overflow-hidden"
@@ -116,7 +120,7 @@ export const slides: Slide[] = [
       </SlideFrame>
     ),
     notes:
-      'Open with the punchline: we ship more than ever, and understand less of it than ever.\nThe next few minutes: what code review used to do for us, why it no longer works, what that costs, and what we do about it. Then I will show you.',
+      'Open with the punchline: we ship more than ever, and understand less of it than ever.\nThe goal for the whole talk is on the slide: merge PRs faster and keep the team aligned.\nThe next few minutes: what code review used to do for us, why it no longer works, what that costs, and what we do about it. Then I will show you.',
   },
 
   /* 2. What code review was really for */
@@ -140,15 +144,15 @@ export const slides: Slide[] = [
   /* 3. The break */
   {
     id: 'break',
-    builds: 3,
+    builds: 4,
     render: (b) => (
       <SlideFrame>
         <Kicker tone="warning">What changed</Kicker>
         <Headline>AI writes the code now. Nobody really reviews it.</Headline>
-        <Body>
+        <Body className="pt-6">
           <div className="flex items-center gap-14">
             <MockPrCard />
-            <div className="flex-1 space-y-8">
+            <div className="flex-1 space-y-5">
               <BreakPoint show={b >= 1} title="Humans write prompts, not code." body="The agent types the lines." />
               <BreakPoint show={b >= 2} title="1,000+ line PRs, dozens a week." body="Humans skim and approve." />
               <BreakPoint
@@ -158,11 +162,30 @@ export const slides: Slide[] = [
               />
             </div>
           </div>
+          <Reveal show={b >= 4} className="mt-5">
+            <div className="rounded-xl border border-warning/30 bg-warning/5 px-5 py-3">
+              <div className="text-[16px] font-semibold">The goal: merge faster, with the team still aligned</div>
+              <div className="mt-2 grid grid-cols-2 gap-3">
+                {(
+                  [
+                    ['Read everything', 'Aligned, but 1,000-line PRs queue up and merging slows down.'],
+                    ['Skim and approve', 'Fast, but nobody knows what shipped and the team drifts.'],
+                  ] as [string, string][]
+                ).map(([t, d]) => (
+                  <div key={t} className="rounded-lg border bg-white px-3 py-1.5">
+                    <div className="text-[15px] font-semibold">{t}</div>
+                    <div className="text-[13px] leading-snug text-muted-foreground">{d}</div>
+                  </div>
+                ))}
+              </div>
+              <div className="mt-2 text-[14.5px] font-medium">Today you pick one. We want both.</div>
+            </div>
+          </Reveal>
         </Body>
       </SlideFrame>
     ),
     notes:
-      'Everyone in the room has approved a PR like this. Four minutes, LGTM, green checks. The review step is still in the process, but it no longer reviews anything.\nHumans now write prompts and intents. The agent types the lines, so nobody fully knows every line.\nThis is not an argument against AI code review. Keep it. It is good at local correctness: does it compile, are the types safe, any known vulnerability patterns. But it cannot know what you meant.\nOptional spoken line: GitClear reports more error-masking constructs and duplicated code in AI-assisted codebases (+47% and +81% in the analysis cited in our framework document). Verify the source before quoting numbers.',
+      'Everyone in the room has approved a PR like this. Four minutes, LGTM, green checks. The review step is still in the process, but it no longer reviews anything.\nHumans now write prompts and intents. The agent types the lines, so nobody fully knows every line.\nThis is not an argument against AI code review. Keep it. It is good at local correctness: does it compile, are the types safe, any known vulnerability patterns. But it cannot know what you meant.\nThen the real problem: teams either read everything and merge slowly, or skim and merge fast without staying aligned. That tradeoff is what we solve.\nOptional spoken line: GitClear reports more error-masking constructs and duplicated code in AI-assisted codebases (+47% and +81% in the analysis cited in our framework document). Verify the source before quoting numbers.',
   },
 
   /* 4. Asked for vs shipped */
@@ -264,7 +287,7 @@ export const slides: Slide[] = [
       <SlideFrame>
         <Kicker>The fix</Kicker>
         <Headline>Humans author intent now. Review the intent.</Headline>
-        <Lede>Agents keep reviewing the code. Humans review the intent and see the system map.</Lede>
+        <Lede>Agents review the code, humans review the intent: faster merges, aligned teams.</Lede>
         <Body className="pt-6 pb-3">
           <TwoLayerFlow build={b} />
           <Reveal show={b >= 3} className="mt-3">
@@ -292,7 +315,7 @@ export const slides: Slide[] = [
       </SlideFrame>
     ),
     notes:
-      'This is the pivot. Review has always been aimed at whatever humans author. When that was code, we reviewed code. Now it is intent, so we review intent.\nThree things in one PR. First, the code review we have today, done by specialised agents on code written by agents.\nSecond, intent review: the intents behind the change are extracted in plain language. The team accepts or rewrites them. If they rewrite one, the agent fixes the code and the intent is reviewed again.\nThird, the system map: repos are read once into a system graph and every PR is drawn on it, so reviewers see what is new, what changed and who is affected downstream.\nWhat the change touches sets the risk tier, and the tier sets how many humans are needed: none for copy, dependency bumps and refactors, one for routine features, two for billing, auth and shared contracts. So the gate does not become one more checkbox.',
+      'This is the pivot. Review has always been aimed at whatever humans author. When that was code, we reviewed code. Now it is intent, so we review intent.\nThree things in one PR. First, the code review we have today, done by specialised agents on code written by agents.\nSecond, intent review: the intents behind the change are extracted in plain language. The team accepts or rewrites them. If they rewrite one, the agent fixes the code and the intent is reviewed again.\nThird, the system map: repos are read once into a system graph and every PR is drawn on it, so reviewers see what is new, what changed and who is affected downstream.\nWhat the change touches sets the risk tier, and the tier sets how many humans are needed: none for copy, dependency bumps and refactors, one for routine features, two for billing, auth and shared contracts. So the gate does not become one more checkbox.\nThis is how we get both speed and alignment: low-risk PRs need no human, and human time goes only where alignment is at stake.',
   },
 
   /* 7. See it */
@@ -329,6 +352,6 @@ export const slides: Slide[] = [
       </SlideFrame>
     ),
     notes:
-      'Hand over to the prototype. The button resets the demo to a clean state and opens PR #431 on the Intent tab.\nThree things to look for: how the risk tier on each PR sets 0, 1 or 2 humans, how the five intents on PR #431 get accepted, rewritten, fixed by the agent and re-reviewed, and the System map tab, which draws the same PR on the system graph (the System graph page in the repo nav shows the baseline).\nIf asked about feedback: declining an intent sends it to the agent, which fixes the code for re-review.\nTo come back to the deck, use the Presentation link in the header.',
+      'Hand over to the prototype. The button resets the demo to a clean state and opens PR #431 on the Intent tab.\nWatch how long it takes to get PR #431 aligned, not how long it takes to read it.\nThree things to look for: how the risk tier on each PR sets 0, 1 or 2 humans, how the five intents on PR #431 get accepted, rewritten, fixed by the agent and re-reviewed, and the System map tab, which draws the same PR on the system graph (the System graph page in the repo nav shows the baseline).\nIf asked about feedback: declining an intent sends it to the agent, which fixes the code for re-review.\nTo come back to the deck, use the Presentation link in the header.',
   },
 ]
