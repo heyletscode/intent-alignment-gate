@@ -267,20 +267,32 @@ export const slides: Slide[] = [
         <Lede>Agents keep reviewing the code. Humans review the intent and see the system map.</Lede>
         <Body className="pt-6 pb-3">
           <TwoLayerFlow build={b} />
-          <Reveal show={b >= 3} className="mt-5">
-            <div className="flex items-center gap-3 rounded-xl border border-success/30 bg-success/5 px-5 py-3.5 text-[16px]">
-              <ShieldCheck className="size-5 shrink-0 text-success" />
-              <span>
-                <span className="font-semibold">Silent when nothing changes.</span>{' '}
-                <span className="text-muted-foreground">Copy edits, styling, dependency bumps and pure refactors pass without a human.</span>
-              </span>
+          <Reveal show={b >= 3} className="mt-3">
+            <div className="rounded-xl border border-success/30 bg-success/5 px-5 py-3">
+              <div className="flex items-center gap-2 text-[16px] font-semibold">
+                <ShieldCheck className="size-5 shrink-0 text-success" /> Humans only where the risk is
+              </div>
+              <div className="mt-2 grid grid-cols-3 gap-3">
+                {(
+                  [
+                    ['0 humans', 'Copy, dependency bumps, refactors'],
+                    ['1 human', 'Routine features, signed off by the director'],
+                    ['2 humans', 'Billing, auth, shared contracts'],
+                  ] as [string, string][]
+                ).map(([n, what]) => (
+                  <div key={n} className="rounded-lg border bg-white px-3 py-1.5">
+                    <div className="text-[15px] font-semibold">{n}</div>
+                    <div className="text-[13px] leading-snug text-muted-foreground">{what}</div>
+                  </div>
+                ))}
+              </div>
             </div>
           </Reveal>
         </Body>
       </SlideFrame>
     ),
     notes:
-      'This is the pivot. Review has always been aimed at whatever humans author. When that was code, we reviewed code. Now it is intent, so we review intent.\nThree things in one PR. First, the code review we have today, done by specialised agents on code written by agents.\nSecond, intent review: the intents behind the change are extracted in plain language. The team accepts or rewrites them. If they rewrite one, the agent fixes the code and the intent is reviewed again.\nThird, the system map: repos are read once into a system graph and every PR is drawn on it, so reviewers see what is new, what changed and who is affected downstream.\nIt only fires when behaviour actually changes, so it does not become one more checkbox.',
+      'This is the pivot. Review has always been aimed at whatever humans author. When that was code, we reviewed code. Now it is intent, so we review intent.\nThree things in one PR. First, the code review we have today, done by specialised agents on code written by agents.\nSecond, intent review: the intents behind the change are extracted in plain language. The team accepts or rewrites them. If they rewrite one, the agent fixes the code and the intent is reviewed again.\nThird, the system map: repos are read once into a system graph and every PR is drawn on it, so reviewers see what is new, what changed and who is affected downstream.\nWhat the change touches sets the risk tier, and the tier sets how many humans are needed: none for copy, dependency bumps and refactors, one for routine features, two for billing, auth and shared contracts. So the gate does not become one more checkbox.',
   },
 
   /* 7. See it */
@@ -297,7 +309,7 @@ export const slides: Slide[] = [
                 [
                   [ScanSearch, 'Plain language, backed by evidence', 'Anyone can judge an intent without reading the diff, and each one points to the code behind it.'],
                   [Network, 'See the blast radius', 'A map of what the change touches, including services whose code never changed.'],
-                  [Bot, 'Feedback goes straight to the agent', 'Decline an intent and the code is fixed for you.'],
+                  [Bot, 'Risk sets the reviewers', 'Low risk merges with no human. Billing and shared contracts need two.'],
                 ] as [LucideIcon, string, string][]
               ).map(([Icon, title, body]) => (
                 <li key={title} className="flex items-start gap-4">
@@ -317,6 +329,6 @@ export const slides: Slide[] = [
       </SlideFrame>
     ),
     notes:
-      'Hand over to the prototype. The button resets the demo to a clean state and opens PR #431 on the Intent tab.\nThree things to look for: how the three quiet PRs stay silent, how the five intents on PR #431 get accepted, rewritten, fixed by the agent and re-reviewed, and the System map tab, which draws the same PR on the system graph (the System graph page in the repo nav shows the baseline).\nTo come back to the deck, use the Presentation link in the header.',
+      'Hand over to the prototype. The button resets the demo to a clean state and opens PR #431 on the Intent tab.\nThree things to look for: how the risk tier on each PR sets 0, 1 or 2 humans, how the five intents on PR #431 get accepted, rewritten, fixed by the agent and re-reviewed, and the System map tab, which draws the same PR on the system graph (the System graph page in the repo nav shows the baseline).\nIf asked about feedback: declining an intent sends it to the agent, which fixes the code for re-review.\nTo come back to the deck, use the Presentation link in the header.',
   },
 ]

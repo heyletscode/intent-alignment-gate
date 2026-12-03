@@ -12,8 +12,9 @@ import {
   ShieldCheck,
   X,
 } from 'lucide-react'
-import type { PersonaId } from '../../types'
+import type { PersonaId, Tier } from '../../types'
 import { people } from '../../data/org'
+import { humansLabel, tiers } from '../../data/policy'
 import type { CheckInfo, ChipTone, PrState, PrTab, TimelineItem } from '../../lib/pulls'
 import { Avatar, Badge, Button, cn } from '../ui'
 
@@ -126,7 +127,7 @@ export function CheckRow({ c, compact }: { c: CheckInfo; compact?: boolean }) {
         <span className="min-w-0 flex-1">
           <span className="flex items-center gap-2 text-[13px] font-medium">
             {c.name}
-            {c.intent && (
+            {c.intent && c.id === 'intent' && (
               <Badge tone="brand" className="h-[18px] text-[10px]">
                 Intent Review
               </Badge>
@@ -308,5 +309,15 @@ export function TimelineEntry({ item, onTab }: { item: TimelineItem; onTab: (t: 
         </div>
       </div>
     </div>
+  )
+}
+
+/** The risk tier of a pull request and how many humans it needs. */
+export function TierPill({ tier }: { tier: Tier }) {
+  const t = tiers[tier]
+  return (
+    <span title={`${t.label}: ${t.scope}`}>
+      <Badge tone={t.tone}>{humansLabel(t.humans)}</Badge>
+    </span>
   )
 }

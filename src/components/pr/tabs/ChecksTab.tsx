@@ -18,8 +18,8 @@ export function ChecksTab({ pr }: { pr: PrInfo }) {
       </Card>
       <Card className="overflow-hidden border-brand/30" tour="intent-checks">
         <CardHeader
-          title="Intent Review"
-          sub="New: merge is gated on every intent being accepted by its reviewer."
+          title="Intent review and approval"
+          sub="New: the risk tier sets how many humans must sign off, and merge waits for them."
         />
         {intent.map((c) => (
           <CheckRow key={c.id} c={c} />

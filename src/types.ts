@@ -47,6 +47,8 @@ export interface IntentItem {
   after: { summary: string; evidence: Citation; commit: AgentCommit }
 }
 
+export type Tier = 'low' | 'medium' | 'high'
+
 export interface PullRequest {
   number: number
   title: string
@@ -58,6 +60,13 @@ export interface PullRequest {
   additions: number
   deletions: number
   triage: 'auto-pass' | 'gated'
+  tier: Tier
+  /** Policy rules that put the change in this tier, with the file that triggered each. */
+  rules: { id: string; file: string }[]
+  /** A second, independent check on the tier. It can escalate a zero-human decision. */
+  challenger?: { verdict: 'agree' | 'escalate'; note: string }
+  /** The human who directed the agent. On agent-authored PRs they count as the required reviewer. */
+  directedBy?: string
   triageReason?: string
   analysis?: string[]
 }

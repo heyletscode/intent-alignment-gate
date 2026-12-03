@@ -255,7 +255,9 @@ function SilentMap({ pr }: { pr: PrInfo }) {
         <div className="flex gap-3 px-4 py-4">
           <IconTile icon={ShieldCheck} tone="success" />
           <div>
-            <div className="text-[14px] font-semibold">No change to the system graph</div>
+            <div className="text-[14px] font-semibold">
+              {pr.tier === 'medium' ? 'Contained to one repo' : 'No change to the system graph'}
+            </div>
             <p className="mt-0.5 text-[12.5px] text-muted-foreground">
               {g ? `${g.headline}. ${g.detail}` : 'No nodes, edges or contracts change.'}
             </p>
@@ -271,13 +273,13 @@ function SilentMap({ pr }: { pr: PrInfo }) {
       />
       <p className="flex items-center gap-1.5 text-[12px] text-muted-foreground">
         <Network className="size-3.5" />
-        {g ? `The outlined repo is where this pull request sits.` : 'The baseline system graph is shown.'} Nothing is added, changed or
-        affected.
+        {g ? `The outlined repo is where this pull request sits.` : 'The baseline system graph is shown.'}{' '}
+        {pr.tier === 'medium' ? 'No other repo is affected.' : 'Nothing is added, changed or affected.'}
       </p>
     </div>
   )
 }
 
 export function SystemTab({ pr }: { pr: PrInfo }) {
-  return pr.silent ? <SilentMap pr={pr} /> : <SystemMap pr={pr} />
+  return pr.number !== 431 ? <SilentMap pr={pr} /> : <SystemMap pr={pr} />
 }

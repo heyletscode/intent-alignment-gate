@@ -671,4 +671,9 @@ export const silentGraph: Record<number, { repo: string; headline: string; detai
     headline: 'Presentation only',
     detail: 'Text in one checkout-web component changed. No calls to other services were added or removed.',
   },
+  432: {
+    repo: 'checkout-web',
+    headline: 'Contained to one repo',
+    detail: 'The order history page reads a refund status it already receives. No new calls, services or contracts.',
+  },
 }

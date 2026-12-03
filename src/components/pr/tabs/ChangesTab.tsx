@@ -53,10 +53,10 @@ function FileCard({
 export function ChangesTab({ pr, onTab }: { pr: PrInfo; onTab: (t: PrTab) => void }) {
   const s = useDemo()
 
-  if (pr.silent) {
+  if (pr.number !== 431) {
     return (
       <div className="space-y-4">
-        <Banner>Intent review replaces line-by-line review. This change had no behavior change, so no diff review was requested.</Banner>
+        <Banner>Intent review replaces line-by-line review. {pr.silent ? 'This change had no behavior change, so no diff review was requested.' : 'The directing human accepted the intents, so no line-by-line diff review was requested.'}</Banner>
         <Card className="px-4 py-3 text-[13px]">
           {pr.files} {pr.files === 1 ? 'file' : 'files'} changed · <span className="text-success">+{pr.additions}</span>{' '}
           <span className="text-destructive">-{pr.deletions}</span>

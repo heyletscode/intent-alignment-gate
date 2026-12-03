@@ -12,6 +12,11 @@ export const prs: PullRequest[] = [
     additions: 486,
     deletions: 21,
     triage: 'gated',
+    tier: 'high',
+    rules: [
+      { id: 'billing-writes', file: 'billing-api/src/services/invoiceUpdater.ts' },
+      { id: 'shared-contract', file: 'proto/invoice_status_changed.proto' },
+    ],
   },
   {
     number: 430,
@@ -24,6 +29,9 @@ export const prs: PullRequest[] = [
     additions: 74,
     deletions: 79,
     triage: 'auto-pass',
+    tier: 'low',
+    rules: [{ id: 'refactor', file: 'src/format/invoice_formatter.ts' }],
+    challenger: { verdict: 'agree', note: 'Moved code only. No new callers, no changed behavior, no protected paths.' },
     triageReason: 'Behavior-preserving refactor',
     analysis: [
       'AST diff: 2 functions moved, 0 control-flow changes',
@@ -43,6 +51,9 @@ export const prs: PullRequest[] = [
     additions: 31,
     deletions: 31,
     triage: 'auto-pass',
+    tier: 'low',
+    rules: [{ id: 'dependency-bump', file: 'package.json' }],
+    challenger: { verdict: 'agree', note: 'Lockfile and version only. No source files, no protected paths.' },
     triageReason: 'Dependency bump',
     analysis: [
       'Lockfile-only change plus package.json version',
@@ -61,11 +72,48 @@ export const prs: PullRequest[] = [
     additions: 3,
     deletions: 3,
     triage: 'auto-pass',
+    tier: 'low',
+    rules: [{ id: 'copy-only', file: 'src/components/RefundBanner.tsx' }],
+    challenger: { verdict: 'agree', note: 'Strings only. No logic, route or permission touched.' },
     triageReason: 'Copy change',
     analysis: [
       'Only string literals changed in a presentation component',
       'No logic, route, schema, or permission changes',
     ],
+  },
+  {
+    number: 432,
+    title: 'Show refund status on order history',
+    author: 'Tomas Reyes (with Cursor agent)',
+    repo: 'checkout-web',
+    branch: 'tomas/refund-status-history',
+    updated: '2h ago',
+    files: 5,
+    additions: 142,
+    deletions: 18,
+    triage: 'gated',
+    tier: 'medium',
+    rules: [{ id: 'product-behavior', file: 'src/pages/OrderHistory.tsx' }],
+    directedBy: 'Tomas Reyes',
+    triageReason: 'Routine behavior change in one repo',
+    analysis: [
+      'Touches only checkout-web. No billing, auth or shared contract files',
+      'Reads refund status from an existing API field, no new endpoint',
+    ],
+  },
+]
+
+/** Intents on PR #432. Tomas directed the agent and accepted both. */
+export const pr432Intents: { id: string; title: string; text: string }[] = [
+  {
+    id: 'R1',
+    title: 'Refunded orders show a status badge',
+    text: 'Orders with a refund show "Refund pending" or "Refunded" next to the total. Orders without a refund look the same as before.',
+  },
+  {
+    id: 'R2',
+    title: 'Missing refund data hides the badge',
+    text: 'If the refund status cannot be loaded, the badge is hidden and the order list still renders. No error is shown to the customer.',
   },
 ]
 

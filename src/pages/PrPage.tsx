@@ -32,7 +32,7 @@ export function PrPage() {
     {
       tab: 'intent',
       label: 'Intent',
-      count: pr.silent ? undefined : pr.intentOpen,
+      count: pr.number === 431 ? pr.intentOpen : undefined,
       attention: pr.intentOpen > 0,
       icon: <ShieldCheck className="size-3.5 text-brand" />,
       to: `${base}/intent`,
@@ -40,7 +40,7 @@ export function PrPage() {
     {
       tab: 'system',
       label: 'System map',
-      count: pr.silent ? undefined : touchedCount(),
+      count: pr.number === 431 ? touchedCount() : undefined,
       icon: <Network className="size-3.5 text-brand" />,
       to: `${base}/system`,
     },

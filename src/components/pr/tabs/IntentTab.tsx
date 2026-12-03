@@ -1,4 +1,5 @@
-import { FileText, ShieldCheck } from 'lucide-react'
+import { Check, FileText, ShieldCheck } from 'lucide-react'
+import { pr432Intents } from '../../../data/prs'
 import { useDemo } from '../../../store/demoStore'
 import { coreChanges, contextSources, intents } from '../../../data/intents'
 import { people } from '../../../data/org'
@@ -88,12 +89,12 @@ function SilentIntent({ pr }: { pr: PrInfo }) {
         <div>
           <div className="text-[14px] font-semibold">No behavior change detected</div>
           <p className="mt-0.5 text-[12.5px] text-muted-foreground">
-            The Intent Gate stayed silent on this pull request: {pr.triageReason?.toLowerCase()}. Nobody was interrupted.
+            Low risk, so the policy needs 0 humans: {pr.triageReason?.toLowerCase()}. Nobody was interrupted.
           </p>
         </div>
       </div>
       <div className="border-t bg-muted/30 px-4 py-3">
-        <div className="mb-1.5 text-[11px] font-semibold tracking-wide text-muted-foreground uppercase">Why it stayed silent</div>
+        <div className="mb-1.5 text-[11px] font-semibold tracking-wide text-muted-foreground uppercase">Why it is low risk</div>
         <ul className="list-disc space-y-1 pl-4 text-[12.5px] text-muted-foreground">
           {pr.analysis?.map((a) => (
             <li key={a}>{a}</li>
@@ -104,6 +105,39 @@ function SilentIntent({ pr }: { pr: PrInfo }) {
   )
 }
 
+/* ---------- Medium risk: one human, the person who directed the agent ---------- */
+
+function DirectedIntent({ pr }: { pr: PrInfo }) {
+  return (
+    <Card className="overflow-hidden">
+      <CardHeader
+        title="Medium risk: 1 human required"
+        sub={`${pr.directedBy} directed the agent, so they fill the slot. Nobody else was asked.`}
+        right={<Badge tone="success">{pr21(pr432Intents.length)} accepted</Badge>}
+      />
+      <ul className="divide-y">
+        {pr432Intents.map((i) => (
+          <li key={i.id} className="flex gap-3 px-4 py-3">
+            <span className="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full border border-success/40 text-success">
+              <Check className="size-3" strokeWidth={3} />
+            </span>
+            <div className="min-w-0">
+              <div className="flex items-center gap-2 text-[13px] font-medium">
+                {i.title}
+                <span className="text-[11.5px] font-normal text-muted-foreground">Accepted by {pr.directedBy}</span>
+              </div>
+              <p className="mt-0.5 text-[12.5px] text-muted-foreground">{i.text}</p>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </Card>
+  )
+}
+
+const pr21 = (n: number) => `${n} of ${n}`
+
 export function IntentTab({ pr }: { pr: PrInfo }) {
-  return pr.silent ? <SilentIntent pr={pr} /> : <IntentReview />
+  if (pr.number === 431) return <IntentReview />
+  return pr.tier === 'medium' ? <DirectedIntent pr={pr} /> : <SilentIntent pr={pr} />
 }

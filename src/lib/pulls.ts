@@ -1,6 +1,7 @@
-import type { PersonaId } from '../types'
+import type { PersonaId, Tier } from '../types'
 import type { DemoData } from '../store/demoStore'
-import { prs } from '../data/prs'
+import { prs, pr432Intents } from '../data/prs'
+import { tiers } from '../data/policy'
 import { intents, intentById } from '../data/intents'
 import { ticket } from '../data/tickets'
 import { allAccepted, commitCount, reviewerState, summarize, statusOf } from './status'
@@ -34,6 +35,13 @@ export interface PrInfo {
   silent: boolean
   triageReason?: string
   analysis?: string[]
+  tier: Tier
+  rules: { id: string; file: string }[]
+  challenger?: { verdict: 'agree' | 'escalate'; note: string }
+  /** The human who directed the agent, when the PR is agent-authored and not one of the demo personas. */
+  directedBy?: string
+  /** Human approvals the policy needs for this tier. */
+  humansRequired: number
   ticket?: string
   intent: { tone: ChipTone; text: string }
   /** Number of intents that are not accepted yet. */
@@ -42,7 +50,7 @@ export interface PrInfo {
   comments: number
 }
 
-export const PR_NUMBERS = [431, 430, 429, 428]
+export const PR_NUMBERS = [431, 432, 430, 429, 428]
 
 const REVIEWER_ROLE: Partial<Record<PersonaId, string>> = {
   sam: 'Payments',
@@ -87,6 +95,9 @@ export function getPr(s: DemoData, n: number): PrInfo | undefined {
       deletions: 21,
       labels: ['behavior-change', 'cross-team', 'agent-authored'],
       silent: false,
+      tier: 'high',
+      rules: prs[0].rules,
+      humansRequired: tiers.high.humans,
       ticket: ticket.key,
       intent,
       intentOpen: s.merged ? 0 : open,
@@ -107,11 +118,19 @@ export function getPr(s: DemoData, n: number): PrInfo | undefined {
     files: p.files,
     additions: p.additions,
     deletions: p.deletions,
-    labels: [p.triageReason ?? 'auto-passed'],
-    silent: true,
+    labels: p.tier === 'medium' ? ['behavior-change', 'agent-authored'] : [p.triageReason ?? 'auto-passed'],
+    silent: p.tier === 'low',
     triageReason: p.triageReason,
     analysis: p.analysis,
-    intent: { tone: 'neutral', text: 'No behavior change' },
+    tier: p.tier,
+    rules: p.rules,
+    challenger: p.challenger,
+    directedBy: p.directedBy,
+    humansRequired: tiers[p.tier].humans,
+    intent:
+      p.tier === 'medium'
+        ? { tone: 'success', text: `Intent aligned (${pr432Intents.length} of ${pr432Intents.length})` }
+        : { tone: 'neutral', text: 'No behavior change' },
     intentOpen: 0,
     reviewers: [],
     comments: 1,
@@ -146,6 +165,7 @@ export function getChecks(s: DemoData, n: number): CheckInfo[] {
   if (n === 431) {
     const sum = summarize(s)
     const commits = commitCount(s)
+    const approvals = (['sam', 'marcus'] as const).filter((w) => reviewerState(s, w) === 'approved').length
     return [
       {
         id: 'ci',
@@ -180,17 +200,56 @@ export function getChecks(s: DemoData, n: number): CheckInfo[] {
         required: true,
         intent: true,
       },
+      {
+        id: 'policy',
+        name: 'Approval policy',
+        state: allAccepted(s) ? 'pass' : 'pending',
+        summary: `High risk: ${approvals} of ${pr.humansRequired} human approvals`,
+        details: [
+          ...pr.rules.map((r) => `Rule ${r.id}: ${r.file}`),
+          'Sam Ortiz (Payments) and Marcus Chen (Billing Platform) must accept their intents.',
+          'Agent approvals never count toward a human slot.',
+        ],
+        required: true,
+        intent: true,
+      },
+    ]
+  }
+  const base: CheckInfo[] = [
+    { id: 'ci', name: 'CI', state: 'pass', summary: 'All tests passed', details: [], required: true },
+    { id: 'ai', name: 'AI code review', state: 'pass', summary: '0 issues', details: [], required: true },
+  ]
+  if (pr.tier === 'medium') {
+    return [
+      ...base,
+      {
+        id: 'intent',
+        name: 'Intent Review',
+        state: 'pass',
+        summary: `All ${pr432Intents.length} intents accepted`,
+        details: pr432Intents.map((i) => `${i.title}: accepted by ${pr.directedBy}`),
+        required: true,
+        intent: true,
+      },
+      {
+        id: 'policy',
+        name: 'Approval policy',
+        state: 'pass',
+        summary: `Medium risk: 1 of 1 human approval (${pr.directedBy})`,
+        details: [...pr.rules.map((r) => `Rule ${r.id}: ${r.file}`), `${pr.directedBy} directed the agent, so they fill the human slot.`],
+        required: true,
+        intent: true,
+      },
     ]
   }
   return [
-    { id: 'ci', name: 'CI', state: 'pass', summary: 'All tests passed', details: [], required: true },
-    { id: 'ai', name: 'AI code review', state: 'pass', summary: '0 issues', details: [], required: true },
+    ...base,
     {
-      id: 'intent',
-      name: 'Intent Review',
+      id: 'policy',
+      name: 'Approval policy',
       state: 'pass',
-      summary: `No behavior change: ${pr.triageReason ?? 'auto-passed'}`,
-      details: pr.analysis ?? [],
+      summary: `Low risk: 0 humans required. ${pr.triageReason ?? ''}`.trim(),
+      details: [...(pr.analysis ?? []), ...(pr.challenger ? [`Challenger agrees: ${pr.challenger.note}`] : [])],
       required: true,
       intent: true,
     },
@@ -340,14 +399,36 @@ export function getTimeline(s: DemoData, n: number): TimelineItem[] {
     time: pr.opened,
     body: [pr.title],
   })
+  if (pr.tier === 'medium') {
+    items.push({
+      id: 'gate',
+      kind: 'bot',
+      actor: 'gate',
+      title: 'classified this pull request as medium risk',
+      time: pr.opened,
+      tone: 'brand',
+      body: [
+        `Rule ${pr.rules[0].id}: ${pr.rules[0].file}. ${pr.triageReason}.`,
+        'Policy needs 1 human. On an agent-authored pull request, the person who directed the agent fills that slot.',
+        `${pr.directedBy} accepted both intents. Nobody else was interrupted.`,
+        ...(pr.analysis ?? []).map((a) => `- ${a}`),
+      ],
+      cta: { label: 'Open Intent tab', tab: 'intent' },
+    })
+    return items
+  }
   items.push({
     id: 'gate',
     kind: 'bot',
     actor: 'gate',
-    title: 'stayed silent on this pull request',
+    title: 'classified this pull request as low risk',
     time: pr.opened,
     tone: 'success',
-    body: [`No behavior change: ${pr.triageReason}.`, ...(pr.analysis ?? []).map((a) => `- ${a}`)],
+    body: [
+      `No behavior change: ${pr.triageReason}. Policy needs 0 humans.`,
+      ...(pr.analysis ?? []).map((a) => `- ${a}`),
+      ...(pr.challenger ? [`Challenger agrees: ${pr.challenger.note}`] : []),
+    ],
   })
   return items
 }

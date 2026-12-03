@@ -27,8 +27,10 @@ export function MergeBox({
         </div>
         <p className="mt-0.5 pl-6 text-[12.5px] text-muted-foreground">
           {pr.number === 431
-            ? 'Every intent was accepted by its reviewer before merge.'
-            : 'The change landed with no open intent checks.'}
+            ? 'Every intent was accepted by its reviewer before merge. Both required humans signed off.'
+            : pr.tier === 'medium'
+              ? `${pr.directedBy} filled the one required human slot before merge.`
+              : 'Low risk: the policy needed 0 humans, so it merged once the checks passed.'}
         </p>
       </Card>
     )
@@ -46,7 +48,9 @@ export function MergeBox({
         <CheckRow key={c.id} c={c} compact />
       ))}
       <div className="flex items-center justify-between gap-3 border-t bg-muted/30 px-4 py-3">
-        <span className="text-[12.5px] text-warning">{canMerge ? '' : reason}</span>
+        <span className={canMerge ? 'text-[12.5px] text-muted-foreground' : 'text-[12.5px] text-warning'}>
+          {canMerge ? (pr.tier === 'low' ? 'Auto-merge: no human approval required.' : '') : reason}
+        </span>
         <Button variant="primary" size="lg" disabled={!canMerge} onClick={onMerge}>
           <GitMerge className="size-3.5" /> Merge pull request
         </Button>

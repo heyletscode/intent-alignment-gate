@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { MessageSquare, Search } from 'lucide-react'
 import { useDemo } from '../store/demoStore'
 import { getChecks, getPrs, type PrInfo } from '../lib/pulls'
-import { Actor, CheckIcon, IntentChip, StateIcon } from '../components/pr/parts'
+import { Actor, CheckIcon, IntentChip, StateIcon, TierPill } from '../components/pr/parts'
 import { Avatar, Badge, Button, cn } from '../components/ui'
 
 function Row({ pr }: { pr: PrInfo }) {
@@ -39,6 +39,7 @@ function Row({ pr }: { pr: PrInfo }) {
         </div>
       </div>
       <div className="flex shrink-0 items-center gap-4 pt-0.5">
+        <TierPill tier={pr.tier} />
         <span data-tour={pr.number === 431 ? 'intent-chip' : undefined} className="rounded-full">
           <IntentChip tone={pr.intent.tone}>{pr.intent.text}</IntentChip>
         </span>
@@ -93,7 +94,7 @@ export function PullsPage() {
           ))}
           {needing > 0 && (
             <span className="ml-2 text-[12px] text-warning">
-              {needing} {needing === 1 ? 'pull request needs' : 'pull requests need'} intent review
+              {needing} {needing === 1 ? 'pull request needs' : 'pull requests need'} a human
             </span>
           )}
         </div>
