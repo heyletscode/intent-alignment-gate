@@ -1,0 +1,82 @@
+import type { PullRequest } from '../types'
+
+export const prs: PullRequest[] = [
+  {
+    number: 431,
+    title: 'PAY-412: Ingest provider webhooks and update invoice status',
+    author: 'Priya Nair (with Cursor agent)',
+    repo: 'payments-service',
+    branch: 'priya/pay-412-webhook-ingest',
+    updated: '12 min ago',
+    files: 14,
+    additions: 486,
+    deletions: 21,
+    triage: 'gated',
+  },
+  {
+    number: 430,
+    title: 'Refactor: extract invoice formatter into shared util',
+    author: 'Lena Fischer',
+    repo: 'payments-service',
+    branch: 'lena/extract-formatter',
+    updated: '1h ago',
+    files: 6,
+    additions: 74,
+    deletions: 79,
+    triage: 'auto-pass',
+    triageReason: 'Behavior-preserving refactor',
+    analysis: [
+      'AST diff: 2 functions moved, 0 control-flow changes',
+      'Call graph: callers unchanged, no new edges',
+      'Contract diff: no OpenAPI / Protobuf / SQL changes',
+      'Existing tests exercise moved code unchanged (88/88 pass, no test edits)',
+    ],
+  },
+  {
+    number: 429,
+    title: 'Bump axios 1.6.7 to 1.7.2',
+    author: 'dependabot',
+    repo: 'payments-service',
+    branch: 'dependabot/npm/axios-1.7.2',
+    updated: '3h ago',
+    files: 2,
+    additions: 31,
+    deletions: 31,
+    triage: 'auto-pass',
+    triageReason: 'Dependency bump',
+    analysis: [
+      'Lockfile-only change plus package.json version',
+      'Changelog scan: no behavioral notes affecting retry/timeouts used by this repo',
+      'No source files changed',
+    ],
+  },
+  {
+    number: 428,
+    title: 'Update refund banner copy on checkout',
+    author: 'Tomas Reyes',
+    repo: 'checkout-web',
+    branch: 'tomas/refund-banner-copy',
+    updated: '5h ago',
+    files: 1,
+    additions: 3,
+    deletions: 3,
+    triage: 'auto-pass',
+    triageReason: 'Copy change',
+    analysis: [
+      'Only string literals changed in a presentation component',
+      'No logic, route, schema, or permission changes',
+    ],
+  },
+]
+
+/** Files shown on PR #431. */
+export const pr431Files: { path: string; domain: 'Payments' | 'Billing Platform'; note?: string }[] = [
+  { path: 'src/webhooks/webhook_handler.ts', domain: 'Payments' },
+  { path: 'src/webhooks/signature.ts', domain: 'Payments' },
+  { path: 'src/webhooks/dedupe.ts', domain: 'Payments' },
+  { path: 'src/billing/invoice_status.ts', domain: 'Payments' },
+  { path: 'src/billing/client.ts', domain: 'Payments' },
+  { path: 'billing-api/src/routes/internal.ts', domain: 'Billing Platform', note: 'CODEOWNERS: @billing-platform' },
+  { path: 'billing-api/src/services/invoiceUpdater.ts', domain: 'Billing Platform', note: 'CODEOWNERS: @billing-platform' },
+  { path: 'proto/invoice_status_changed.proto', domain: 'Billing Platform', note: 'Schema contract' },
+]

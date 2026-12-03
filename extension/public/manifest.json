@@ -1,0 +1,23 @@
+{
+  "manifest_version": 3,
+  "name": "Intent Review for Harness Code",
+  "version": "0.1.0",
+  "description": "Adds Intent and System graph tabs to Harness Code repositories and pull requests.",
+  "permissions": ["storage", "tabs"],
+  "host_permissions": ["https://*.harness.io/*"],
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "action": {
+    "default_title": "Intent Review",
+    "default_popup": "popup.html"
+  },
+  "content_scripts": [
+    {
+      "matches": ["https://*.harness.io/ng/*"],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    }
+  ]
+}
