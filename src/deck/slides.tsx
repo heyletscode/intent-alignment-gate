@@ -235,14 +235,14 @@ export const slides: Slide[] = [
           <Reveal show={b >= 2} className="mt-7">
             <p className="flex items-center gap-3 text-[22px] font-medium">
               <TriangleAlert className="size-6 shrink-0 text-warning" />
-              Each one is a product decision. None was discussed, and none is in the PR conversation.
+              These assumptions aren't in the PR conversation, so the people responsible never see them.
             </p>
           </Reveal>
         </Body>
       </SlideFrame>
     ),
     notes:
-      'This is the same ticket and the same five findings you will see in the demo, so the story carries straight through.\nThe human gave a clear, reasonable instruction with three acceptance criteria. The agent filled every gap with a plausible guess: drop events when Billing is down, mark partial payments as paid, let late events overwrite newer ones, skip rate limits on an internal route, write one row at a time.\nEach of those is a product decision. Nobody made it on purpose, nobody discussed it, and it is not visible in the PR conversation. The reasoning stays in a chat window.',
+      'This is the same ticket and the same five findings you will see in the demo, so the story carries straight through.\nThe human gave a clear, reasonable instruction with three acceptance criteria. The agent filled every gap with a plausible guess: drop events when Billing is down, mark partial payments as paid, let late events overwrite newer ones, skip rate limits on an internal route, write one row at a time.\nEach of those is an assumption nobody chose on purpose. None of them appear in the PR conversation, so the people responsible are never made aware. The reasoning stays in a chat window.',
   },
 
   /* 5. Where does a human see the decisions */

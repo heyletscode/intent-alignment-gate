@@ -44,6 +44,7 @@ export function SystemPage() {
             edges={graph.edges}
             fitKey={`baseline-${s.merged}`}
             showChanges={false}
+            merged={s.merged}
             height={600}
             onSelect={setSelected}
             onSelectEdge={setSelectedEdge}

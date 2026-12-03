@@ -262,6 +262,7 @@ const intentSteps = [
 ]
 
 const systemPoints = [
+  "See how each PR reshapes the system's design",
   'Repos read once into one system graph',
   'Each PR drawn on it: new, changed, affected',
   'Blast radius shown to the teams downstream',
