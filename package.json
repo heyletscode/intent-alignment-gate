@@ -4,12 +4,14 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
+    "demo": "node scripts/start.mjs",
     "dev": "vite",
     "build": "tsc -b && vite build",
     "preview": "vite preview",
     "build:ext": "tsc -p extension/tsconfig.json && vite build --config extension/vite.config.ts && vite build --config extension/vite.content.config.ts",
     "dev:ext": "vite build --watch --config extension/vite.config.ts & vite build --watch --config extension/vite.content.config.ts",
-    "typecheck:ext": "tsc -p extension/tsconfig.json"
+    "typecheck:ext": "tsc -p extension/tsconfig.json",
+    "start": "node scripts/start.mjs"
   },
   "dependencies": {
     "@fontsource-variable/inter": "^5.3.0",
@@ -30,5 +32,8 @@
     "tailwindcss": "^4.3.5",
     "typescript": "^7.0.2",
     "vite": "^8.4.0"
+  },
+  "engines": {
+    "node": ">=20.19"
   }
 }
