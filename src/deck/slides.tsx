@@ -14,7 +14,6 @@ import {
   Kicker,
   Lede,
   MockPrCard,
-  PipelineStrip,
   Reveal,
   SlideFrame,
   TwoLayerFlow,
@@ -237,49 +236,18 @@ export const slides: Slide[] = [
               <TriangleAlert className="size-6 shrink-0 text-warning" />
               These assumptions aren't in the PR conversation, so the people responsible never see them.
             </p>
-          </Reveal>
-        </Body>
-      </SlideFrame>
-    ),
-    notes:
-      'This is the same ticket and the same five findings you will see in the demo, so the story carries straight through.\nThe human gave a clear, reasonable instruction with three acceptance criteria. The agent filled every gap with a plausible guess: drop events when Billing is down, mark partial payments as paid, let late events overwrite newer ones, skip rate limits on an internal route, write one row at a time.\nEach of those is an assumption nobody chose on purpose. None of them appear in the PR conversation, so the people responsible are never made aware. The reasoning stays in a chat window.',
-  },
-
-  /* 5. Where does a human see the decisions */
-  {
-    id: 'see',
-    builds: 3,
-    render: (b) => (
-      <SlideFrame>
-        <Kicker tone="warning">Why nobody catches it</Kicker>
-        <Headline>Where does a human see those decisions?</Headline>
-        <Body>
-          <PipelineStrip build={b} />
-          <Reveal show={b >= 3} className="mt-9">
-            <p className="max-w-[1000px] text-[26px] leading-snug font-medium">
+            <p className="mt-1.5 pl-9 text-[18px] leading-snug text-muted-foreground">
               The first time anyone finds out is when a customer or another team hits it. Sometimes never.
             </p>
-            <div className="mt-4 flex flex-wrap items-center gap-2.5">
-              <span className="text-[13px] font-semibold tracking-[0.12em] text-muted-foreground uppercase">Examples from this PR</span>
-              {[
-                'A part-payment shows PAID',
-                "Another team's service slows under load",
-                'Events dropped, no alert',
-              ].map((t) => (
-                <span key={t} className="rounded-full border border-warning/30 bg-warning/5 px-3.5 py-1.5 text-[14.5px]">
-                  {t}
-                </span>
-              ))}
-            </div>
           </Reveal>
         </Body>
       </SlideFrame>
     ),
     notes:
-      'Walk left to right and ask at each stage: could a human see the five decisions here?\nThe ticket never mentioned them. The prompt lives in a chat window. The agent makes the decisions silently while writing code. AI code review checks the code, not what it was meant to do. The human approver faces a 1,000-line diff and says LGTM.\nReview stages exist. None of them is aimed at intent.\nThe consequence: intent only becomes visible when someone uses the product, and sometimes never. The examples are findings from the demo PR.\nIf you have time, name the compounding costs: intent debt (the team cannot explain its own system), cross-team blindness (a PR is a list of file paths, diagrams go stale within weeks), nobody accountable ("the agent decided"), and an onboarding cliff because newer engineers no longer learn by reading code. Humans are still on the hook for what ships, but we ask them to answer for things they cannot see.',
+      'This is the same ticket and the same five findings you will see in the demo, so the story carries straight through.\nThe human gave a clear, reasonable instruction with three acceptance criteria. The agent filled every gap with a plausible guess: drop events when Billing is down, mark partial payments as paid, let late events overwrite newer ones, skip rate limits on an internal route, write one row at a time.\nEach of those is an assumption nobody chose on purpose. None of them appear in the PR conversation, so the people responsible are never made aware. The reasoning stays in a chat window.\nThe ticket never mentioned them, the prompt lives in a chat window, the agent makes them silently while writing code, AI code review checks the code rather than what it was meant to do, and the human approver faces a 1,000-line diff and says LGTM. Review stages exist. None of them is aimed at intent.\nThe consequence: intent only becomes visible when a customer or another team hits it, and sometimes never.\nIf you have time, name the compounding costs: intent debt (the team cannot explain its own system), cross-team blindness (a PR is a list of file paths, diagrams go stale within weeks), nobody accountable ("the agent decided"), and an onboarding cliff because newer engineers no longer learn by reading code. Humans are still on the hook for what ships, but we ask them to answer for things they cannot see.',
   },
 
-  /* 6. The fix */
+  /* 5. The fix */
   {
     id: 'layers',
     builds: 3,
@@ -318,7 +286,7 @@ export const slides: Slide[] = [
       'This is the pivot. Review has always been aimed at whatever humans author. When that was code, we reviewed code. Now it is intent, so we review intent.\nThree things in one PR. First, the code review we have today, done by specialised agents on code written by agents.\nSecond, intent review: the intents behind the change are extracted in plain language. The team accepts or rewrites them. If they rewrite one, the agent fixes the code and the intent is reviewed again.\nThird, the system map: repos are read once into a system graph and every PR is drawn on it, so reviewers see what is new, what changed and who is affected downstream.\nWhat the change touches sets the risk tier, and the tier sets how many humans are needed: none for copy, dependency bumps and refactors, one for routine features, two for billing, auth and shared contracts. So the gate does not become one more checkbox.\nThis is how we get both speed and alignment: low-risk PRs need no human, and human time goes only where alignment is at stake.',
   },
 
-  /* 7. See it */
+  /* 6. See it */
   {
     id: 'demo',
     render: () => (

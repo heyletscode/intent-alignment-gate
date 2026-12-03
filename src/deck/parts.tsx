@@ -10,17 +10,9 @@ import {
   Network,
   ShieldCheck,
   Users,
-  GitMerge,
-  MessagesSquare,
-  ScanSearch,
-  Ticket,
-  TriangleAlert,
-  UserCheck,
-  X,
   type LucideIcon,
 } from 'lucide-react'
 import { cn, NewTag } from '../components/ui'
-import { intents } from '../data/intents'
 
 /* ---------- Primitives ---------- */
 
@@ -178,82 +170,7 @@ export function MockPrCard() {
   )
 }
 
-/* ---------- Slide 4: where intent lives now ---------- */
-
-const stages: { icon: LucideIcon; name: string; verdict: string; tone: 'bad' | 'hot' | 'end' }[] = [
-  { icon: Ticket, name: 'Ticket', verdict: 'No. They were never written down.', tone: 'bad' },
-  { icon: MessagesSquare, name: 'Prompt', verdict: 'No. They live in a chat window.', tone: 'bad' },
-  { icon: Bot, name: 'Agent writes code', verdict: 'Made here, silently.', tone: 'hot' },
-  { icon: ScanSearch, name: 'AI code review', verdict: 'Checks the code, not the intent.', tone: 'bad' },
-  { icon: UserCheck, name: 'Human approval', verdict: 'Skims 1,000 lines. LGTM.', tone: 'bad' },
-  { icon: GitMerge, name: 'Merge', verdict: 'Shipped.', tone: 'end' },
-]
-
-export function PipelineStrip({ build }: { build: number }) {
-  return (
-    <div>
-      <div className="grid grid-cols-6 gap-4">
-        {stages.map((s, i) => (
-          <div
-            key={s.name}
-            className={cn(
-              'relative flex items-center gap-2.5 rounded-xl border bg-white px-3.5 py-3.5 shadow-xs',
-              s.tone === 'hot' && 'border-warning/50 ring-1 ring-warning/30',
-            )}
-          >
-            <span
-              className={cn(
-                'flex size-8 shrink-0 items-center justify-center rounded-lg',
-                s.tone === 'hot' ? 'bg-warning/10 text-warning' : 'bg-muted text-muted-foreground',
-              )}
-            >
-              <s.icon className="size-4" />
-            </span>
-            <span className="text-[14.5px] leading-tight font-semibold">{s.name}</span>
-            {i < stages.length - 1 && (
-              <ArrowRight className="absolute top-1/2 -right-[17px] size-4 -translate-y-1/2 text-muted-foreground/60" />
-            )}
-          </div>
-        ))}
-      </div>
-
-      <div className="mt-2 grid grid-cols-6 gap-4">
-        <div className="col-span-6 mb-1 text-[12px] font-semibold tracking-[0.12em] text-muted-foreground uppercase">
-          Can anyone see the {intents.length} decisions here?
-        </div>
-        {stages.map((s, i) => {
-          const show = i < 3 ? build >= 1 : build >= 2
-          return (
-            <Reveal key={s.name} show={show}>
-              <div
-                className={cn(
-                  'flex items-start gap-2 text-[14.5px] leading-snug',
-                  s.tone === 'end' ? 'font-medium text-foreground' : s.tone === 'hot' ? 'font-medium text-warning' : 'text-muted-foreground',
-                )}
-              >
-                {s.tone === 'bad' && <X className="mt-0.5 size-4 shrink-0 text-destructive" />}
-                {s.tone === 'hot' && <TriangleAlert className="mt-0.5 size-4 shrink-0 text-warning" />}
-                {s.tone === 'end' && <CircleCheck className="mt-0.5 size-4 shrink-0 text-muted-foreground" />}
-                <span>{s.verdict}</span>
-              </div>
-            </Reveal>
-          )
-        })}
-      </div>
-
-      {/* The gap: no review of intent anywhere between prompt and approval */}
-      <Reveal show={build >= 2}>
-        <div className="mt-4 grid grid-cols-6 gap-4">
-          <div className="col-span-4 col-start-2 rounded-b-xl border-x-2 border-b-2 border-dashed border-destructive/40 px-4 pt-2 pb-3 text-center text-[15px] font-semibold text-destructive">
-            No review of intent happens anywhere in here
-          </div>
-        </div>
-      </Reveal>
-    </div>
-  )
-}
-
-/* ---------- Slide 6: the fix ---------- */
+/* ---------- Slide 5: the fix ---------- */
 
 const intentSteps = [
   { n: 1, title: 'Intents extracted', caption: 'From the ticket, the prompt and the diff' },

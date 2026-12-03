@@ -147,7 +147,7 @@ export function SystemCanvas(props: {
   showChanges: boolean
   /** Baseline only: a pull request has been merged into the graph. */
   merged?: boolean
-  height?: number
+  height?: number | string
   tour?: string
   onSelect?: (id: string) => void
   onSelectEdge?: (id: string) => void
@@ -167,7 +167,7 @@ export function SystemCanvas(props: {
 
   const hovered = hover ? (props.edges.find((e) => e.id === hover.id)?.data as { info?: EdgeInfo } | undefined)?.info : undefined
   const w = box.current?.clientWidth ?? 900
-  const below = hover ? hover.y < height * 0.5 : true
+  const below = hover ? hover.y < (box.current?.clientHeight ?? (typeof height === 'number' ? height : 600)) * 0.5 : true
 
   return (
     <div data-tour={tour} className="flex overflow-hidden rounded-lg border bg-white" style={{ height }}>

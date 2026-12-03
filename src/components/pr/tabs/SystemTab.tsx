@@ -1,6 +1,6 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
-import { GitCommitHorizontal, Network, ShieldCheck, X } from 'lucide-react'
+import { GitCommitHorizontal, Maximize2, Minimize2, Network, ShieldCheck, X } from 'lucide-react'
 import { useDemo } from '../../../store/demoStore'
 import { intentNodes, silentGraph } from '../../../data/system'
 import { intentById } from '../../../data/intents'
@@ -29,7 +29,7 @@ import { ChangeRail } from '../../system/ChangeRail'
 import { ReviewStepper } from '../../system/ReviewStepper'
 import { StepRail, SummaryRail } from '../../system/StepRail'
 import { byId } from '../../../lib/dom'
-import { Badge, Banner, Card, CardHeader, IconTile, KpiTile, Segmented, Switch } from '../../ui'
+import { Badge, Banner, Button, Card, CardHeader, IconTile, KpiTile, Segmented, Switch, cn } from '../../ui'
 
 /* ---------- PR #431 ---------- */
 
@@ -45,6 +45,19 @@ function SystemMap({ pr }: { pr: PrInfo }) {
   const [pick, setPick] = useState<ChangeRow | null>(null)
 
   const sum = impactSummary()
+
+  // Fullscreen: the whole map area (toolbar, walkthrough, map and its sheets) goes fullscreen together.
+  const mapArea = useRef<HTMLDivElement>(null)
+  const [isFs, setIsFs] = useState(false)
+  useEffect(() => {
+    const onChange = () => setIsFs(document.fullscreenElement === mapArea.current)
+    document.addEventListener('fullscreenchange', onChange)
+    return () => document.removeEventListener('fullscreenchange', onChange)
+  }, [])
+  const toggleFs = () => {
+    if (document.fullscreenElement) void document.exitFullscreen()
+    else void mapArea.current?.requestFullscreen().catch(() => undefined)
+  }
 
   // One spotlight at a time: the walkthrough, a picked row, or an intent from "Show on map".
   const spotKey =
@@ -133,19 +146,18 @@ function SystemMap({ pr }: { pr: PrInfo }) {
         </div>
       </Card>
 
-      {step === null && (pick || focused) && mode === 'after' && (
-        <Banner
-          action={
-            <button onClick={clearSpotlight} className="flex items-center gap-1 text-[12.5px] font-medium text-brand hover:underline">
-              <X className="size-3.5" /> Show everything
-            </button>
-          }
-        >
-          {pick ? `Showing: ${pick.title}` : `Showing intent ${focused!.id}: ${focused!.title}`}
-        </Banner>
-      )}
-
-      <div className="space-y-2">
+      <div ref={mapArea} className={cn(isFs ? 'flex h-full flex-col gap-2 overflow-y-auto bg-white p-4' : 'space-y-2')}>
+        {step === null && (pick || focused) && mode === 'after' && (
+          <Banner
+            action={
+              <button onClick={clearSpotlight} className="flex items-center gap-1 text-[12.5px] font-medium text-brand hover:underline">
+                <X className="size-3.5" /> Show everything
+              </button>
+            }
+          >
+            {pick ? `Showing: ${pick.title}` : `Showing intent ${focused!.id}: ${focused!.title}`}
+          </Banner>
+        )}
         <div className="flex flex-wrap items-center justify-between gap-3">
           <Segmented
             value={mode}
@@ -158,15 +170,22 @@ function SystemMap({ pr }: { pr: PrInfo }) {
               { value: 'after', label: 'With this PR' },
             ]}
           />
-          <label className="flex items-center gap-2 text-[12.5px] text-muted-foreground">
-            Changes only
-            <Switch checked={changesOnly && mode === 'after'} onChange={(v) => mode === 'after' && setChangesOnly(v)} />
-          </label>
+          <div className="flex items-center gap-4">
+            <label className="flex items-center gap-2 text-[12.5px] text-muted-foreground">
+              Changes only
+              <Switch checked={changesOnly && mode === 'after'} onChange={(v) => mode === 'after' && setChangesOnly(v)} />
+            </label>
+            <Button size="lg" onClick={toggleFs}>
+              {isFs ? <Minimize2 className="size-3.5" /> : <Maximize2 className="size-3.5" />}
+              {isFs ? 'Exit fullscreen' : 'Fullscreen'}
+            </Button>
+          </div>
         </div>
         {mode === 'after' && <ReviewStepper step={step} onStep={goStep} />}
+        <div className={cn(isFs && 'min-h-0 flex-1')}>
         <SystemCanvas
           tour="system-canvas"
-          height={640}
+          height={isFs ? '100%' : 640}
           nodes={graph.nodes}
           edges={graph.edges}
           fitKey={`${mode}|${spotKey}`}
@@ -197,10 +216,23 @@ function SystemMap({ pr }: { pr: PrInfo }) {
             )
           }
         />
+        </div>
         <p className="text-[12px] text-muted-foreground">
           Hover an arrow to see what it sends and returns. Click anything for details. Orange tags are intents that still need a
           reviewer. Drag to pan and scroll to zoom.
         </p>
+
+        {/* Inside the fullscreen element so the detail sheets stay visible in fullscreen. */}
+        <NodeDetail
+          info={info}
+          prNumber={pr.number}
+          onClose={() => setSelected(null)}
+          onOpenEdge={(id) => {
+            setSelected(null)
+            setSelectedEdge(id)
+          }}
+        />
+        <EdgeDetail info={edgeInfo} prNumber={pr.number} onClose={() => setSelectedEdge(null)} />
       </div>
 
       {changes.length > 0 && (
@@ -224,17 +256,6 @@ function SystemMap({ pr }: { pr: PrInfo }) {
           </ul>
         </Card>
       )}
-
-      <NodeDetail
-        info={info}
-        prNumber={pr.number}
-        onClose={() => setSelected(null)}
-        onOpenEdge={(id) => {
-          setSelected(null)
-          setSelectedEdge(id)
-        }}
-      />
-      <EdgeDetail info={edgeInfo} prNumber={pr.number} onClose={() => setSelectedEdge(null)} />
     </div>
   )
 }

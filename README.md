@@ -16,7 +16,7 @@ It installs what is missing, starts the app, and opens the presentation in your 
 
 | What | Where |
 | --- | --- |
-| Presentation (7 slides, arrow keys to move) | http://localhost:5173/deck |
+| Presentation (6 slides, arrow keys to move) | http://localhost:5173/deck |
 | Prototype: pull requests | http://localhost:5173/pulls |
 | Prototype: system graph | http://localhost:5173/system |
 
