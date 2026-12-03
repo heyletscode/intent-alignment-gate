@@ -13,29 +13,60 @@ import {
 import { STATUS_COLOR, type EdgeInfo } from '../../lib/system'
 import { EdgeHoverCard } from './EdgeCard'
 import { FlowEdge } from './FlowEdge'
-import { RepoGroup, SystemNode } from './SystemNode'
+import type { NodeKind } from '../../data/system'
+import { KIND_ICON, KIND_LABEL, RepoGroup, SystemNode } from './SystemNode'
 
 const nodeTypes = { sys: SystemNode, repo: RepoGroup }
 const edgeTypes = { flow: FlowEdge }
 
-function Legend({ showChanges }: { showChanges: boolean }) {
-  const items: { label: string; color: string; dashed?: boolean }[] = showChanges
-    ? [
-        { label: 'New', color: STATUS_COLOR.added },
-        { label: 'Changed', color: STATUS_COLOR.modified },
-        { label: 'Affected downstream', color: STATUS_COLOR.affected, dashed: true },
-        { label: 'Missing link', color: STATUS_COLOR.risk, dashed: true },
-        { label: 'Unchanged', color: STATUS_COLOR.unchanged },
-      ]
-    : [{ label: 'Dependency', color: STATUS_COLOR.unchanged }]
+function Legend({ showChanges, merged }: { showChanges: boolean; merged?: boolean }) {
+  if (!showChanges) {
+    return (
+      <div className="space-y-1 border-b bg-muted/30 px-3 py-1.5 text-[11.5px]">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+          <span className="flex items-center gap-1.5">
+            <span className="inline-block h-0 w-4 border-t-2" style={{ borderColor: STATUS_COLOR.unchanged }} />
+            Arrow: one part depends on another
+          </span>
+          <span className="flex items-center gap-1.5">
+            <span className="inline-block h-3 w-5 rounded-sm border bg-muted/50" />
+            Repo, with its team
+          </span>
+          {merged && (
+            <span className="flex items-center gap-1.5">
+              <span className="rounded bg-violet-600 px-1.5 py-px text-[9px] font-bold tracking-wide text-white uppercase">
+                Added by #431
+              </span>
+              New since the last baseline
+            </span>
+          )}
+        </div>
+        <div className="flex flex-wrap items-center gap-x-3.5 gap-y-1 text-muted-foreground">
+          {(Object.keys(KIND_LABEL) as NodeKind[]).map((k) => {
+            const Icon = KIND_ICON[k]
+            return (
+              <span key={k} className="flex items-center gap-1">
+                <Icon className="size-3.5" />
+                {KIND_LABEL[k]}
+              </span>
+            )
+          })}
+        </div>
+      </div>
+    )
+  }
+  const items: { label: string; color: string; style: 'solid' | 'dotted' | 'dashed' }[] = [
+    { label: 'New part or connection', color: STATUS_COLOR.added, style: 'dotted' },
+    { label: 'Changed', color: STATUS_COLOR.modified, style: 'dotted' },
+    { label: 'Affected downstream', color: STATUS_COLOR.affected, style: 'solid' },
+    { label: 'Missing link', color: STATUS_COLOR.risk, style: 'dashed' },
+    { label: 'Unchanged', color: STATUS_COLOR.unchanged, style: 'solid' },
+  ]
   return (
     <div className="flex flex-wrap items-center gap-x-4 gap-y-1 border-b bg-muted/30 px-3 py-1.5 text-[11.5px]">
       {items.map((i) => (
         <span key={i.label} className="flex items-center gap-1.5">
-          <span
-            className="inline-block h-0 w-4 border-t-2"
-            style={{ borderColor: i.color, borderStyle: i.dashed ? 'dashed' : 'solid' }}
-          />
+          <span className="inline-block h-0 w-5 border-t-[3px]" style={{ borderColor: i.color, borderStyle: i.style }} />
           {i.label}
         </span>
       ))}
@@ -114,15 +145,17 @@ export function SystemCanvas(props: {
   fitKey: string
   fitNodeIds?: string[]
   showChanges: boolean
+  /** Baseline only: a pull request has been merged into the graph. */
+  merged?: boolean
   height?: number
   tour?: string
   onSelect?: (id: string) => void
   onSelectEdge?: (id: string) => void
-  /** A panel shown beside the canvas. Replaces the colour legend. */
+  /** A panel shown beside the canvas. Hides the baseline legend, the change legend always shows. */
   rail?: ReactNode
   railWidth?: number
 }) {
-  const { height = 580, tour, showChanges, rail, railWidth = 270, ...rest } = props
+  const { height = 580, tour, showChanges, merged, rail, railWidth = 270, ...rest } = props
   const box = useRef<HTMLDivElement>(null)
   const [hover, setHover] = useState<{ id: string; x: number; y: number } | null>(null)
 
@@ -139,7 +172,7 @@ export function SystemCanvas(props: {
   return (
     <div data-tour={tour} className="flex overflow-hidden rounded-lg border bg-white" style={{ height }}>
       <div ref={box} className="relative flex min-w-0 flex-1 flex-col">
-        {!rail && <Legend showChanges={showChanges} />}
+        {(!rail || showChanges) && <Legend showChanges={showChanges} merged={merged} />}
         <div className="min-h-0 flex-1">
           <ReactFlowProvider>
             <Inner {...rest} onHoverEdge={onHoverEdge} />
